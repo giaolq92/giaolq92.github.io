@@ -1,0 +1,20 @@
+name: Keep Supabase Analytics Active
+
+on:
+  schedule:
+    - cron: '0 2 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase analytics_health RPC
+        run: |
+          status=$(curl -s -o /tmp/health.txt -w "%{http_code}" \
+            -X POST "https://mdlnxojsedsacldmldnm.supabase.co/rest/v1/rpc/analytics_health" \
+            -H "apikey: sb_publishable_RaC0KOPbavktwh1egkNM8w_IPxpgmos" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "HTTP $status: $(cat /tmp/health.txt)"
+          test "$status" -eq 200

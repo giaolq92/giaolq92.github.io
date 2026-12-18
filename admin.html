@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quản trị &amp; Thống kê · Giao Lê</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2316324f'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='36' fill='%23f8f7f4'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+  <nav class="site-nav admin-nav" aria-label="Điều hướng quản trị">
+    <div class="wrap nav-in">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>Giao Lê</span>
+        <span class="brand-sub">· Thống kê web</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">Xem trang chính</a>
+        <button class="icon-btn" id="adminThemeBtn" type="button" aria-label="Chuyển giao diện sáng hoặc tối" title="Đổi giao diện Sáng / Tối">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="admin-main">
+    <div class="wrap">
+      <!-- Màn hình đăng nhập -->
+      <section id="loginView" class="login-shell">
+        <div class="login-card">
+          <span class="eyebrow">Khu vực riêng tư</span>
+          <h1>Đăng nhập quản trị thống kê</h1>
+          <p class="login-desc">Chỉ tài khoản quản trị được cấp quyền mới xem được lượt truy cập và tương tác trên <strong>giaolq92.github.io</strong>.</p>
+          <form id="loginForm" class="login-form">
+            <label>
+              Email quản trị
+              <input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="giaolq92@gmail.com" value="giaolq92@gmail.com">
+            </label>
+            <label>
+              Mật khẩu
+              <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu quản trị">
+            </label>
+            <label class="remember-row">
+              <input id="rememberSession" type="checkbox" checked>
+              <span>Ghi nhớ đăng nhập trên trình duyệt này</span>
+            </label>
+            <button id="loginSubmitBtn" class="btn btn-primary login-btn" type="submit">Đăng nhập</button>
+            <div id="loginError" class="form-msg error" role="alert" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Bảng điều khiển thống kê -->
+      <section id="dashboardView" class="dash-shell hidden" aria-label="Bảng thống kê truy cập">
+        <header class="dash-head">
+          <div>
+            <span class="eyebrow">Báo cáo thời gian thực · Supabase</span>
+            <h1>Thống kê truy cập website</h1>
+            <p id="lastUpdatedText" class="dash-sub">Đang tải dữ liệu...</p>
+          </div>
+          <div class="dash-actions">
+            <button id="toggleIgnoreBtn" class="btn btn-secondary btn-sm" type="button" aria-pressed="false"></button>
+            <button id="refreshBtn" class="btn btn-secondary btn-sm" type="button">Làm mới</button>
+            <button id="openPasswordModalBtn" class="btn btn-secondary btn-sm" type="button">Đổi mật khẩu</button>
+            <button id="logoutBtn" class="btn btn-primary btn-sm" type="button">Đăng xuất</button>
+          </div>
+        </header>
+
+        <div id="dashStatusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+        <!-- Bộ lọc khoảng thời gian -->
+        <div class="range-bar">
+          <div class="range-pills" role="group" aria-label="Chọn khoảng thời gian">
+            <button class="range-pill" type="button" data-range="today">Hôm nay</button>
+            <button class="range-pill" type="button" data-range="7d">7 ngày</button>
+            <button class="range-pill active" type="button" data-range="30d">30 ngày</button>
+            <button class="range-pill" type="button" data-range="90d">90 ngày</button>
+            <button class="range-pill" type="button" data-range="all">Tất cả</button>
+          </div>
+          <div class="range-meta">
+            <span id="signedInEmail" class="mono"></span>
+          </div>
+        </div>
+
+        <!-- 6 thẻ KPI -->
+        <div class="kpi-grid">
+          <article class="stat-card">
+            <span class="stat-label">Lượt xem trang</span>
+            <strong id="kpiViews" class="stat-value">0</strong>
+            <span id="kpiViewsSub" class="stat-sub">Trong kỳ đang chọn</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Khách riêng biệt</span>
+            <strong id="kpiVisitors" class="stat-value">0</strong>
+            <span class="stat-sub">Thiết bị/trình duyệt khác nhau</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Phiên truy cập</span>
+            <strong id="kpiSessions" class="stat-value">0</strong>
+            <span class="stat-sub">Lần mở web theo phiên</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Tương tác liên hệ</span>
+            <strong id="kpiContacts" class="stat-value">0</strong>
+            <span class="stat-sub">Bấm kênh, sao chép, gửi form</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Tỷ lệ liên hệ</span>
+            <strong id="kpiRate" class="stat-value">0%</strong>
+            <span class="stat-sub">Khách bấm liên hệ / Tổng khách</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Hôm nay (GMT+7)</span>
+            <strong id="kpiToday" class="stat-value">0</strong>
+            <span id="kpiTodaySub" class="stat-sub">0 khách riêng biệt</span>
+          </article>
+        </div>
+
+        <!-- Biểu đồ theo ngày -->
+        <section class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Xu hướng truy cập theo ngày</h2>
+              <p class="panel-sub">Giờ Việt Nam (GMT+7) · Di chuột vào từng cột để xem chi tiết</p>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot dot-views"></i> Lượt xem</span>
+              <span><i class="dot dot-visitors"></i> Khách riêng biệt</span>
+            </div>
+          </div>
+          <div id="dailyChartWrap" class="chart-wrap"></div>
+        </section>
+
+        <!-- Lưới phân tích 2 cột -->
+        <div class="panel-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Nguồn truy cập</h2>
+                <p class="panel-sub">Khách biết đến web từ đâu (tính theo lượt xem trang)</p>
+              </div>
+            </div>
+            <div id="sourceList" class="bar-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Hành động liên hệ &amp; Chủ đề quan tâm</h2>
+                <p class="panel-sub">Khách bấm Zalo, Điện thoại, Email, Facebook hay form nào</p>
+              </div>
+            </div>
+            <div id="contactList" class="bar-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Thiết bị, Trình duyệt &amp; Hệ điều hành</h2>
+                <p class="panel-sub">Phân bổ theo lượt xem trang</p>
+              </div>
+            </div>
+            <div id="deviceList" class="bar-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Khung giờ truy cập (0h – 23h)</h2>
+                <p class="panel-sub">Giờ Việt Nam (GMT+7)</p>
+              </div>
+            </div>
+            <div id="hourlyChartWrap" class="hourly-wrap"></div>
+          </section>
+        </div>
+
+        <!-- Bảng nhật ký chi tiết -->
+        <section class="panel log-panel">
+          <div class="panel-head log-head">
+            <div>
+              <h2>Nhật ký truy cập &amp; tương tác gần đây</h2>
+              <p id="logCountText" class="panel-sub">0 bản ghi</p>
+            </div>
+            <div class="log-controls">
+              <select id="eventTypeFilter" class="admin-select" aria-label="Lọc loại sự kiện">
+                <option value="all">Tất cả sự kiện</option>
+                <option value="page_view">Xem trang</option>
+                <option value="contact_click">Bấm kênh liên hệ</option>
+                <option value="contact_copy">Sao chép liên hệ</option>
+                <option value="generate_lead">Form liên hệ</option>
+                <option value="theme_toggle">Đổi Sáng / Tối</option>
+              </select>
+              <input id="logSearchInput" class="admin-input" type="search" placeholder="Tìm nguồn, thiết bị, kênh...">
+              <button id="exportCsvBtn" class="btn btn-secondary btn-sm" type="button">Xuất CSV (Excel)</button>
+              <button id="deleteSelectedBtn" class="btn btn-danger btn-sm hidden" type="button">Xóa đã chọn (0)</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input id="selectAllRows" type="checkbox" aria-label="Chọn tất cả dòng đang hiện"></th>
+                  <th>Thời gian (GMT+7)</th>
+                  <th>Sự kiện</th>
+                  <th>Chi tiết</th>
+                  <th>Nguồn</th>
+                  <th>Thiết bị / Trình duyệt</th>
+                  <th>Khách</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-foot">
+            <span id="pageInfoText" class="panel-sub"></span>
+            <div class="pager">
+              <button id="prevPageBtn" class="btn btn-secondary btn-sm" type="button">← Trước</button>
+              <button id="nextPageBtn" class="btn btn-secondary btn-sm" type="button">Sau →</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal đổi mật khẩu -->
+  <div id="passwordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="passwordModalTitle">Đổi mật khẩu quản trị</h2>
+        <button id="closePasswordModalBtn" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <form id="passwordForm" class="login-form">
+        <label>
+          Mật khẩu mới (tối thiểu 8 ký tự)
+          <input id="newPasswordInput" type="password" minlength="8" required autocomplete="new-password" placeholder="Nhập mật khẩu mới">
+        </label>
+        <label>
+          Nhập lại mật khẩu mới
+          <input id="confirmPasswordInput" type="password" minlength="8" required autocomplete="new-password" placeholder="Nhập lại mật khẩu mới">
+        </label>
+        <div class="modal-actions">
+          <button id="cancelPasswordBtn" class="btn btn-secondary btn-sm" type="button">Hủy</button>
+          <button id="savePasswordBtn" class="btn btn-primary btn-sm" type="submit">Lưu mật khẩu mới</button>
+        </div>
+        <div id="passwordMsg" class="form-msg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/analytics-config.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>
