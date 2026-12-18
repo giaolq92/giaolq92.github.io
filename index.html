@@ -41,6 +41,30 @@
       ]
     }
   </script>
+  <script>
+    (function () {
+      var gaId = 'G-DQNRX54D18';
+      var isDebug = false;
+      try {
+        var search = window.location.search || '';
+        if (typeof URLSearchParams === 'function') {
+          isDebug = new URLSearchParams(search).get('ga_debug') === '1';
+        } else {
+          isDebug = /(?:^\?|&)ga_debug=1(?:&|$)/.test(search);
+        }
+      } catch (e) {}
+      if (window.location.hostname === 'giaolq92.github.io' || isDebug) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+        document.head.appendChild(s);
+        window.gtag('js', new Date());
+        window.gtag('config', gaId, isDebug ? { debug_mode: true } : {});
+      }
+    })();
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Chuyển đến nội dung chính</a>
