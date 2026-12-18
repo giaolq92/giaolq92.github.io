@@ -586,9 +586,17 @@
     const step = plotW / days.length;
     const barW = Math.max(5, Math.min(20, step * 0.42));
 
-    const gridLines = [0, 0.25, 0.5, 0.75, 1].map(function (t) {
-      const y = padT + plotH * (1 - t);
-      const val = Math.round(maxVal * t);
+    const tickValues = [];
+    if (maxVal <= 4) {
+      for (let v = 0; v <= maxVal; v++) tickValues.push(v);
+    } else {
+      const stepVal = Math.ceil(maxVal / 4);
+      for (let i = 0; i <= 4; i++) tickValues.push(stepVal * i);
+    }
+    const yMax = tickValues[tickValues.length - 1] || 1;
+
+    const gridLines = tickValues.map(function (val) {
+      const y = padT + plotH * (1 - val / yMax);
       return (
         '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (width - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-dasharray="3 3" />' +
         '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="var(--faint)" font-size="11" font-family="var(--font-mono)">' + val + '</text>'
@@ -598,8 +606,8 @@
     const labelEvery = days.length > 20 ? Math.ceil(days.length / 10) : 1;
     const bars = days.map(function (d, idx) {
       const cx = padL + idx * step + step / 2;
-      const hViews = (d.views / maxVal) * plotH;
-      const hVis = (d.visitors / maxVal) * plotH;
+      const hViews = (d.views / yMax) * plotH;
+      const hVis = (d.visitors / yMax) * plotH;
       const yViews = padT + plotH - hViews;
       const yVis = padT + plotH - hVis;
       const showLbl = idx % labelEvery === 0 || idx === days.length - 1;
@@ -750,7 +758,7 @@
       '<div class="hourly-grid">' +
       hours.map(function (count, h) {
         const pct = count > 0 ? Math.max(6, Math.round((count / maxH) * 100)) : 2;
-        const lbl = h % 3 === 0 ? h + 'h' : '';
+        const lbl = h % 3 === 0 ? h + 'h' : '&nbsp;';
         return (
           '<div class="hour-col" title="' + h + ':00 – ' + h + ':59 · ' + formatNumber(count) + ' lượt xem">' +
             '<div class="hour-bar" style="height:' + pct + '%;opacity:' + (count > 0 ? '0.9' : '0.18') + '"></div>' +
